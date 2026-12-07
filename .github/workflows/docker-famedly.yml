@@ -27,6 +27,7 @@ jobs:
     # digest merging for multiple architectures.
     uses: famedly/github-workflows/.github/workflows/docker.yml@jason-docker-namespace
     with:
+      arm_runner: ubuntu-24.04-arm
       push: ${{ github.event_name != 'pull_request' }} # Always build, don't publish on pull requests
       registry: ghcr.io
       registry_user: ${{ github.repository_owner }}
@@ -87,6 +88,7 @@ jobs:
         job: ${{ fromJson(needs.calculate_mod_build.outputs.build_matrix) }}
     uses: famedly/github-workflows/.github/workflows/docker.yml@jason-docker-namespace
     with:
+      arm_runner: ubuntu-24.04-arm
       push: ${{ github.event_name != 'pull_request' }} # Always build, don't publish on pull requests
       registry_user: ${{ vars.REGISTRY_USER }}
       registry: ${{ github.event_name == 'workflow_dispatch' && 'registry.famedly.net/docker-nightly' || 'registry.famedly.net/docker-oss' }}
