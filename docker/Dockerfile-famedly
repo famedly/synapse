@@ -19,7 +19,12 @@ ARG FCS_VERSION
 
 # To avoid having to install git, pip install directly from the source repository using
 # it's auto generated zip file for the two non-pypa modules below.
-RUN pip freeze > constraints.txt
+#
+# jwcrypto is pinned to 1.6.1 because >=1.6.2 rejects any JWT carrying a claim with a
+# JSON null value, which causes issues with the STA.
+# FIXME(SYN-188): remove when jwcrypto doesn't reject such claims anymore
+RUN pip freeze | grep -vi '^jwcrypto==' > constraints.txt \
+  && echo "jwcrypto==1.6.1" >> constraints.txt
 
 RUN --mount=type=cache,target=/root/.cache/pip \
   pip install setuptools \
