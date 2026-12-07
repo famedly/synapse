@@ -2,6 +2,10 @@
 
 No significant changes since 1.166.0rc1.
 
+## Famedly additions for v1.166.0_2
+
+- pin jwcrypto to 1.6.1 as 1.6.2 and above rejects some of our tokens issued by zitadel
+- build arm64 docker images on the standard ARM runner, as the larger ARM runners (8 and 16 cores) were not being assigned for some unknown reason (`Waiting for a runner to pick up this job`)
 
 
 
