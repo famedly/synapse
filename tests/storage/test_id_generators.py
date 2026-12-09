@@ -51,7 +51,7 @@ from synapse.storage.util.sequence import (
 from synapse.types import MultiWriterStreamToken
 from synapse.util.clock import Clock
 
-from tests.unittest import HomeserverTestCase, TestCase
+from tests.unittest import HomeserverTestCase, TestCase, skip_unless
 from tests.utils import USE_POSTGRES_FOR_TESTS
 
 
@@ -468,6 +468,68 @@ class MultiWriterIdGeneratorTestCase(MultiWriterIdGeneratorBase):
         self.assertEqual(id_gen.get_positions(), {"master": 9})
         id_gen_worker.advance("master", 9)
         self.assertEqual(id_gen_worker.get_positions(), {"master": 9})
+
+    @skip_unless(bool(USE_POSTGRES_FOR_TESTS), "Requires Postgres")
+    def test_postgres_failover_switchback(self) -> None:
+        """Test that sequence gaps from high availability postgres failover and
+        switchback don't cause problems and lag in positions
+        """
+
+        # Prefill table with 5 rows written by 'master'
+        self._insert_rows("master", 5)
+
+        # Creating an ID generator is how we test-simulate starting Synapse
+        id_gen_1 = self._create_id_generator()
+
+        self.assertEqual(id_gen_1.get_positions(), {"master": 5})
+        self.assertEqual(id_gen_1.get_current_token_for_writer("master"), 5)
+
+        # Bump the sequence in Postgres directly. This will not change Synapse's known
+        # position
+        def _bump_sequence(stream_id: int) -> None:
+            def _bump_sequence_txn(txn: LoggingTransaction) -> None:
+                txn.execute("SELECT setval('foobar_seq', ?)", (stream_id,))
+
+            self.get_success(
+                self.db_pool.runInteraction("_bump_sequence", _bump_sequence_txn)
+            )
+
+        _bump_sequence(5 + 30)
+
+        # We bumped the sequence, that does not update the Positions
+        self.assertEqual(id_gen_1.get_positions(), {"master": 5})
+        self.assertEqual(id_gen_1.get_current_token_for_writer("master"), 5)
+
+        # Creating a new id generator is as close to restarting Synapse as we can get.
+        # Continue using the "master" as the writer.
+        id_gen_2 = self._create_id_generator()
+
+        # Recall that initializing a new writer while the sequence is not as expected
+        # will generate a stream checkpoint by incrementing the value. So, +1 of the 35
+        # expected.
+        self.assertEqual(id_gen_2.get_positions(), {"master": 36})
+        self.assertEqual(id_gen_2.get_current_token_for_writer("master"), 36)
+
+        # Drop the sequence back down to what it was before the "failover". This should
+        # simulate the condition of the "switchback" after getting the next value from
+        # the sequence.
+        _bump_sequence(5)
+
+        # This time, need to test that using `get_next_` and `get_next_mult` can fix the
+        # current position
+        def _get_next_txn(txn: LoggingTransaction) -> None:
+            stream_id = id_gen_2.get_next_txn(txn)
+            self.assertEqual(stream_id, 37)
+
+            # These still work as expected: until the transaction completes, the
+            # generator position does not advance.
+            self.assertEqual(id_gen_2.get_positions(), {"master": 36})
+            self.assertEqual(id_gen_2.get_current_token_for_writer("master"), 36)
+
+        self.get_success(self.db_pool.runInteraction("test", _get_next_txn))
+
+        self.assertEqual(id_gen_2.get_positions(), {"master": 37})
+        self.assertEqual(id_gen_2.get_current_token_for_writer("master"), 37)
 
 
 class WorkerMultiWriterIdGeneratorTestCase(MultiWriterIdGeneratorBase):
