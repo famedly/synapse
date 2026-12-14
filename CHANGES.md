@@ -4,6 +4,10 @@ Please check [the relevant section in the upgrade notes](https://github.com/elem
 
 No significant changes since 1.167.0rc1.
 
+## Famedly additions for v1.167.0_1
+
+- install `synapse-invite-policies` from its pypi release (`1.0.0`) instead of the github `main` branch zip
+
 
 
 
