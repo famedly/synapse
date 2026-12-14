@@ -38,7 +38,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-82ff04dc.js";
+            window.path_to_searchindex_js = "searchindex-7abb599a.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-3f208c6a.js"></script>
@@ -4479,17 +4479,6 @@ shown.</p>
 <pre><code class="language-yaml">famedly_maximum_refresh_token_lifetime: 3600000
 </code></pre>
 <hr>
-<h2 id="experimental-features"><a class="header" href="#experimental-features">Experimental features</a></h2>
-<p>They all come from Element’s Synapse except for <code>msc3706_enabled</code></p>
-<hr>
-<h3 id="experimental_features"><a class="header" href="#experimental_features"><code>experimental_features</code></a></h3>
-<p><em>(object)</em> These are largely not documented here as they are changed relatively frequently. They can be found <a href="https://github.com/famedly/synapse/blob/master/synapse/config/experimental.py#L368">here</a></p>
-<p>Example configuration:</p>
-<pre><code class="language-yaml">experimental_features:
-  feature1: value1
-  feature2: value2
-</code></pre>
-<hr>
 <h2 id="modules"><a class="header" href="#modules">Modules</a></h2>
 <p>Server admins can expand Synapse’s functionality with external modules.</p>
 <p>See <a href="#modules-2">here</a> for more documentation on how to configure or create custom modules for Synapse.</p>
@@ -8610,6 +8599,12 @@ It’s recommended to leave this option as it is. We expect to remove this optio
   only_from_local_users: true
   worker_to_run_on: worker_1
 </code></pre>
+<hr>
+<h2 id="experimental-features"><a class="header" href="#experimental-features">Experimental features</a></h2>
+<p>They all come from Element’s Synapse except for <code>msc3706_enabled</code></p>
+<hr>
+<h3 id="experimental_features"><a class="header" href="#experimental_features"><code>experimental_features</code></a></h3>
+<p><em>(object|null)</em> Experimental features are undocumented features that are often subject to change or removal without notice. See <a href="https://element-hq.github.io/synapse/latest/development/experimental_features.html">https://element-hq.github.io/synapse/latest/development/experimental_features.html</a>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="homeserver-sample-configuration-file"><a class="header" href="#homeserver-sample-configuration-file">Homeserver Sample Configuration File</a></h1>
 <p>Below is a sample homeserver configuration file. The homeserver configuration file

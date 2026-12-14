@@ -14,26 +14,6 @@
         3600000
       ]
     },
-    "experimental_features": {
-      "type": [
-        "object",
-        "null"
-      ],
-      "description": "Experimental features are undocumented features that are often subject to change or removal without notice. See <https://element-hq.github.io/synapse/latest/development/experimental_features.html>.",
-      "io.element.undocumented": true,
-      "properties": {
-        "msc4388_mode": {
-          "type": "string",
-          "enum": [
-            "off",
-            "open",
-            "authenticated"
-          ],
-          "default": "off",
-          "description": "MSC4388: Secure out-of-band channel for sign in with QR.\n\nDetermines whether creating a rendezvous session is allowed and whether it requires authentication.\n\n- `off` (default): The feature is disabled.\n- `open`: The feature is enabled and does NOT require authentication.\n- `authenticated`: The feature is enabled and requires authentication.\n\nEnabling rendezvous sessions (with the `open` or `authenticated` options) requires\nMatrix Authentication Service integration to be enabled (`matrix_authentication_service.enabled: true`)."
-        }
-      }
-    },
     "modules": {
       "type": "array",
       "description": "Use the `module` sub-option to add modules under this option to extend functionality. The `module` setting then has a sub-option, `config`, which can be used to define some configuration for the `module`.",
@@ -5130,6 +5110,26 @@
           "worker_to_run_on": "worker_1"
         }
       ]
+    },
+    "experimental_features": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Experimental features are undocumented features that are often subject to change or removal without notice. See <https://element-hq.github.io/synapse/latest/development/experimental_features.html>.",
+      "properties": {
+        "msc4388_mode": {
+          "io.element.undocumented": true,
+          "type": "string",
+          "enum": [
+            "off",
+            "open",
+            "authenticated"
+          ],
+          "default": "off",
+          "description": "MSC4388: Secure out-of-band channel for sign in with QR.\n\nDetermines whether creating a rendezvous session is allowed and whether it requires authentication.\n\n- `off` (default): The feature is disabled.\n- `open`: The feature is enabled and does NOT require authentication.\n- `authenticated`: The feature is enabled and requires authentication.\n\nEnabling rendezvous sessions (with the `open` or `authenticated` options) requires\nMatrix Authentication Service integration to be enabled (`matrix_authentication_service.enabled: true`)."
+        }
+      }
     }
   },
   "$defs": {
