@@ -16,6 +16,9 @@ on:
       # If the docs' python dependencies change, rebuild the book and test links.
       - pyproject.toml
 
+env:
+  LATEST_SUPPORTED_PYTHON_VERSION: "3.14"
+
 jobs:
   pages:
     name: GitHub Pages
