@@ -111,22 +111,6 @@ Example configuration:
 famedly_maximum_refresh_token_lifetime: 3600000
 ```
 ---
-## Experimental features
-
-They all come from Element's Synapse except for `msc3706_enabled`
-
----
-### `experimental_features`
-
-*(object)* These are largely not documented here as they are changed relatively frequently. They can be found [here](https://github.com/famedly/synapse/blob/master/synapse/config/experimental.py#L368)
-
-Example configuration:
-```yaml
-experimental_features:
-  feature1: value1
-  feature2: value2
-```
----
 ## Modules
 
 Server admins can expand Synapse's functionality with external modules.
@@ -4979,3 +4963,12 @@ auto_accept_invites:
   only_from_local_users: true
   worker_to_run_on: worker_1
 ```
+---
+## Experimental features
+
+They all come from Element's Synapse except for `msc3706_enabled`
+
+---
+### `experimental_features`
+
+*(object|null)* Experimental features are undocumented features that are often subject to change or removal without notice. See <https://element-hq.github.io/synapse/latest/development/experimental_features.html>.

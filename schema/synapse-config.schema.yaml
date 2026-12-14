@@ -10,14 +10,6 @@ properties:
     default: "160d"
     examples:
       - 3600000
-  experimental_features:
-    type: object
-    description: >-
-      These are largely not documented here as they are changed relatively frequently.
-      They can be found [here](https://github.com/famedly/synapse/blob/master/synapse/config/experimental.py#L368)
-    examples:
-      - feature1: value1
-        feature2: value2
   modules:
     type: array
     description: >-
@@ -6206,10 +6198,10 @@ properties:
     description: >-
       Experimental features are undocumented features that are often subject to change or removal without notice.
       See <https://element-hq.github.io/synapse/latest/development/experimental_features.html>.
-    io.element.undocumented: true
     properties:
       # NOTE: Not all experimental features are included here in the schema yet.
       msc4388_mode:
+        io.element.undocumented: true
         type: string
         enum: ["off", "open", "authenticated"]
         default: "off"
