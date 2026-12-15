@@ -7,6 +7,7 @@ No significant changes since 1.167.0rc1.
 ## Famedly additions for v1.167.0_1
 
 - install `synapse-invite-policies` from its pypi release (`1.0.0`) instead of the github `main` branch zip
+- cherry-pick "Refactor workerized Docker scripts to use named types like WorkerType (#20592)" as the complement tests were failing without it
 
 
 
