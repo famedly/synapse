@@ -17,9 +17,6 @@ ARG STA_VERSION
 ARG SIC_VERSION
 ARG FCS_VERSION
 
-# To avoid having to install git, pip install directly from the source repository using
-# it's auto generated zip file for the two non-pypa modules below.
-#
 # jwcrypto is pinned to 1.6.1 because >=1.6.2 rejects any JWT carrying a claim with a
 # JSON null value, which causes issues with the STA.
 # FIXME(SYN-188): remove when jwcrypto doesn't reject such claims anymore
@@ -33,7 +30,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     synapse-s3-storage-provider \
     synapse-invite-checker==${SIC_VERSION} \
     famedly-control-synapse==${FCS_VERSION} \
-    https://github.com/famedly/synapse-invite-policies/archive/refs/heads/main.zip
+    synapse-invite-policies==1.0.0
 
 EXPOSE 8008/tcp 8009/tcp 8448/tcp
 
