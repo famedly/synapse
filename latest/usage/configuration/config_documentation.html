@@ -37,7 +37,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-11e81684.js";
+            window.path_to_searchindex_js = "../../searchindex-7abb599a.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-3f208c6a.js"></script>
@@ -287,17 +287,6 @@ shown.</p>
 <p><em>(integer|string)</em> This clamps any values passed via the API to be lower or equal of this maximum. Can either be in milliseconds or a string that will be passed to <code>parse_duration()</code> Defaults to <code>"160d"</code>.</p>
 <p>Example configuration:</p>
 <pre><code class="language-yaml">famedly_maximum_refresh_token_lifetime: 3600000
-</code></pre>
-<hr>
-<h2 id="experimental-features"><a class="header" href="#experimental-features">Experimental features</a></h2>
-<p>They all come from Element’s Synapse except for <code>msc3706_enabled</code></p>
-<hr>
-<h3 id="experimental_features"><a class="header" href="#experimental_features"><code>experimental_features</code></a></h3>
-<p><em>(object)</em> These are largely not documented here as they are changed relatively frequently. They can be found <a href="https://github.com/famedly/synapse/blob/master/synapse/config/experimental.py#L368">here</a></p>
-<p>Example configuration:</p>
-<pre><code class="language-yaml">experimental_features:
-  feature1: value1
-  feature2: value2
 </code></pre>
 <hr>
 <h2 id="modules"><a class="header" href="#modules">Modules</a></h2>
@@ -1186,19 +1175,14 @@ For more details, see the <a href="../../setup/forward_proxy.html">forward proxy
 <p><code>default_policy</code> (object): Default message retention policy. If set, Synapse will apply it to rooms that lack the <code>m.room.retention</code> state event.</p>
 <p>This setting has the following sub-options:</p>
 <ul>
-<li>
-<p><code>min_lifetime</code>: Minimum message retention time of the default message retention policy. Synapse doesn’t take this option into account yet. Defaults to <code>null</code>.</p>
-</li>
-<li>
-<p><code>max_lifetime</code>: Maximum message retention time of the default message retention policy. Defaults to <code>null</code>.</p>
-</li>
+<li><code>max_lifetime</code>: Maximum message retention time of the default message retention policy. Defaults to <code>null</code>.</li>
 </ul>
 </li>
 <li>
-<p><code>allowed_lifetime_min</code>: Retention policy limit. If set, and the state of a room contains a <code>m.room.retention</code> event in its state which contains a <code>min_lifetime</code> that’s beyond this bound, Synapse will cap the room’s policy to these limits when running purge jobs. Defaults to <code>null</code>.</p>
+<p><code>allowed_lifetime_min</code>: Retention policy limit: the minimum allowed value for <code>max_lifetime</code>. If set, and the <code>max_lifetime</code> that applies to a room is below this bound, Synapse will use this value instead when running purge jobs. This applies both to a room’s explicit retention policy (its <code>m.room.retention</code> state event) and to the default policy used when the room has none. Defaults to <code>null</code>.</p>
 </li>
 <li>
-<p><code>allowed_lifetime_max</code>: Retention policy limit. If set, and the state of a room contains a <code>m.room.retention</code> event in its state which contains a <code>max_lifetime</code> that’s beyond this bound, Synapse will cap the room’s policy to these limits when running purge jobs. Defaults to <code>null</code>.</p>
+<p><code>allowed_lifetime_max</code>: Retention policy limit: the maximum allowed value for <code>max_lifetime</code>. If set, and the <code>max_lifetime</code> that applies to a room is above this bound, Synapse will use this value instead when running purge jobs. This applies both to a room’s explicit retention policy (its <code>m.room.retention</code> state event) and to the default policy used when the room has none. Defaults to <code>null</code>.</p>
 </li>
 <li>
 <p><code>purge_jobs</code> (array|null): Server admins can define the settings of the background jobs purging the events whose lifetime has expired under the <code>purge_jobs</code> section.</p>
@@ -1225,7 +1209,6 @@ For more details, see the <a href="../../setup/forward_proxy.html">forward proxy
 <pre><code class="language-yaml">retention:
   enabled: true
   default_policy:
-    min_lifetime: 1d
     max_lifetime: 1y
   allowed_lifetime_min: 1d
   allowed_lifetime_max: 1y
@@ -2546,6 +2529,12 @@ that don’t yet support the stable transport is required.</p>
 </li>
 </ul>
 </li>
+<li>
+<p><code>advertise_msc4195_stable</code> (boolean): Whether to advertise the <code>org.matrix.msc4195.stable</code> feature flag from <a href="https://github.com/matrix-org/matrix-spec-proposals/pull/4195">MSC4195</a>, which indicates to clients that Synapse serves the stable endpoints for interacting with LiveKit SFUs, when an application service proxies these endpoints.</p>
+<p>By default, Synapse serves the stable endpoints itself and always advertises the feature flag, regardless of this option, as it doesn’t include an SFU of its own. This only lets users obtain tokens for the SFUs of <em>other</em> homeservers over federation.</p>
+<p>When an SFU is configured and https://github.com/element-hq/lk-jwt-service is set up as an application service, it proxies all <a href="https://github.com/matrix-org/matrix-spec-proposals/pull/4195">MSC4195</a> endpoints instead and skips Synapse’s default implementation. In this case, the feature flag is only advertised if this option is set to <code>true</code>, which should be done if at least version 0.10.0 of lk-jwt-service is used. Earlier versions don’t include the stable endpoints.</p>
+<p>Defaults to <code>false</code>.</p>
+</li>
 </ul>
 <p>Example configuration:</p>
 <pre><code class="language-yaml">matrix_rtc:
@@ -2555,6 +2544,7 @@ that don’t yet support the stable transport is required.</p>
   - type: livekit
     url: wss://livekit.example.com
     livekit_service_url: https://matrix-rtc.example.com/livekit/jwt
+  advertise_msc4195_stable: true
 </code></pre>
 <hr>
 <h2 id="registration"><a class="header" href="#registration">Registration</a></h2>
@@ -4419,6 +4409,12 @@ It’s recommended to leave this option as it is. We expect to remove this optio
   only_from_local_users: true
   worker_to_run_on: worker_1
 </code></pre>
+<hr>
+<h2 id="experimental-features"><a class="header" href="#experimental-features">Experimental features</a></h2>
+<p>They all come from Element’s Synapse except for <code>msc3706_enabled</code></p>
+<hr>
+<h3 id="experimental_features"><a class="header" href="#experimental_features"><code>experimental_features</code></a></h3>
+<p><em>(object|null)</em> Experimental features are undocumented features that are often subject to change or removal without notice. See <a href="https://element-hq.github.io/synapse/latest/development/experimental_features.html">https://element-hq.github.io/synapse/latest/development/experimental_features.html</a>.</p>
 
                     </main>
 
