@@ -54,6 +54,7 @@ from synapse.util.clock import Clock
 from tests.unittest import HomeserverTestCase, TestCase
 from tests.utils import USE_POSTGRES_FOR_TESTS
 
+
 class MultiWriterIdGeneratorBase(HomeserverTestCase):
     positive: bool = True
     tables: list[str] = ["foobar"]
@@ -471,12 +472,14 @@ class MultiWriterIdGeneratorTestCase(MultiWriterIdGeneratorBase):
         id_gen_worker.advance("master", 9)
         self.assertEqual(id_gen_worker.get_positions(), {"master": 9})
 
+
 class SequenceGeneratorDriftTestCase(MultiWriterIdGeneratorBase):
     """
     Postgres High Availability can cause sequences to drift on failover and switchback.
     Test that this behavior does not break Synapse. Failover causes sequences to jump
     forward, switchback causes sequences to rewind.
     """
+
     if not USE_POSTGRES_FOR_TESTS:
         skip = "Requires Postgres"
 
@@ -513,7 +516,9 @@ class SequenceGeneratorDriftTestCase(MultiWriterIdGeneratorBase):
     def get_next_token(self, stream_gen: MultiWriterIdGenerator) -> None:
         """Advance the sequence"""
         # Return value not needed for these tests
-        self.get_success(self.db_pool.runInteraction("get_next_token", stream_gen.get_next_txn))
+        self.get_success(
+            self.db_pool.runInteraction("get_next_token", stream_gen.get_next_txn)
+        )
 
     def test_sequence_after_failover_post_restart(self) -> None:
         """
@@ -656,7 +661,6 @@ class SequenceGeneratorDriftTestCase(MultiWriterIdGeneratorBase):
         self.assertEqual(id_gen_1.get_current_token_for_writer("master"), 36)
         self.assertEqual(self._get_actual_sequence_value(), 36)
 
-
     def test_sequence_after_failover_post_restart_multi(self) -> None:
         """
         Test that a Postgres sequence can be repaired after a failover during Synapse
@@ -716,9 +720,15 @@ class SequenceGeneratorDriftTestCase(MultiWriterIdGeneratorBase):
 
         self._replicate_all()
         self.assertEqual(self._get_actual_sequence_value(), 38)
-        self.assertEqual(worker1_id_gen_2.get_positions(), {"worker1": 36, "worker2": 36})
-        self.assertEqual(worker2_id_gen_2.get_positions(), {"worker1": 36, "worker2": 5})
-        self.assertEqual(worker3_id_gen_2.get_positions(), {"worker1": 36, "worker2": 36})
+        self.assertEqual(
+            worker1_id_gen_2.get_positions(), {"worker1": 36, "worker2": 36}
+        )
+        self.assertEqual(
+            worker2_id_gen_2.get_positions(), {"worker1": 36, "worker2": 5}
+        )
+        self.assertEqual(
+            worker3_id_gen_2.get_positions(), {"worker1": 36, "worker2": 36}
+        )
         self.assertEqual(worker1_id_gen_2.get_current_token_for_writer("worker1"), 36)
         self.assertEqual(worker2_id_gen_2.get_current_token_for_writer("worker2"), 36)
         self.assertEqual(worker3_id_gen_2.get_current_token_for_writer("worker3"), 36)
@@ -745,9 +755,15 @@ class SequenceGeneratorDriftTestCase(MultiWriterIdGeneratorBase):
         worker3_id_gen_1 = self._create_id_generator("worker3", ["worker1", "worker2"])
 
         self._replicate_all()
-        self.assertEqual(worker1_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35})
-        self.assertEqual(worker2_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35})
-        self.assertEqual(worker3_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35})
+        self.assertEqual(
+            worker1_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35}
+        )
+        self.assertEqual(
+            worker2_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35}
+        )
+        self.assertEqual(
+            worker3_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35}
+        )
         self.assertEqual(worker1_id_gen_1.get_current_token_for_writer("worker1"), 35)
         self.assertEqual(worker2_id_gen_1.get_current_token_for_writer("worker2"), 35)
         self.assertEqual(worker3_id_gen_1.get_current_token_for_writer("worker3"), 35)
@@ -760,9 +776,15 @@ class SequenceGeneratorDriftTestCase(MultiWriterIdGeneratorBase):
         self._bump_sequence(5)
 
         # We bumped the sequence, that does not update the Positions...
-        self.assertEqual(worker1_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35})
-        self.assertEqual(worker2_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35})
-        self.assertEqual(worker3_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35})
+        self.assertEqual(
+            worker1_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35}
+        )
+        self.assertEqual(
+            worker2_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35}
+        )
+        self.assertEqual(
+            worker3_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35}
+        )
         self.assertEqual(worker1_id_gen_1.get_current_token_for_writer("worker1"), 35)
         self.assertEqual(worker2_id_gen_1.get_current_token_for_writer("worker2"), 35)
         self.assertEqual(worker3_id_gen_1.get_current_token_for_writer("worker3"), 35)
@@ -783,9 +805,15 @@ class SequenceGeneratorDriftTestCase(MultiWriterIdGeneratorBase):
 
         self._replicate_all()
         # There should have been no gap, value should be the same as before.
-        self.assertEqual(worker1_id_gen_2.get_positions(), {"worker1": 35, "worker2": 35})
-        self.assertEqual(worker2_id_gen_2.get_positions(), {"worker1": 35, "worker2": 35})
-        self.assertEqual(worker3_id_gen_2.get_positions(), {"worker1": 35, "worker2": 35})
+        self.assertEqual(
+            worker1_id_gen_2.get_positions(), {"worker1": 35, "worker2": 35}
+        )
+        self.assertEqual(
+            worker2_id_gen_2.get_positions(), {"worker1": 35, "worker2": 35}
+        )
+        self.assertEqual(
+            worker3_id_gen_2.get_positions(), {"worker1": 35, "worker2": 35}
+        )
         self.assertEqual(worker1_id_gen_2.get_current_token_for_writer("worker1"), 35)
         self.assertEqual(worker2_id_gen_2.get_current_token_for_writer("worker2"), 35)
         self.assertEqual(worker3_id_gen_2.get_current_token_for_writer("worker3"), 35)
@@ -844,9 +872,15 @@ class SequenceGeneratorDriftTestCase(MultiWriterIdGeneratorBase):
         self._replicate_all()
 
         # No gaps in the sequence or Position is expected. Just the increment.
-        self.assertEqual(worker1_id_gen_1.get_positions(), {"worker1": 36, "worker2": 36})
-        self.assertEqual(worker2_id_gen_1.get_positions(), {"worker1": 36, "worker2": 5})
-        self.assertEqual(worker3_id_gen_1.get_positions(), {"worker1": 36, "worker2": 36})
+        self.assertEqual(
+            worker1_id_gen_1.get_positions(), {"worker1": 36, "worker2": 36}
+        )
+        self.assertEqual(
+            worker2_id_gen_1.get_positions(), {"worker1": 36, "worker2": 5}
+        )
+        self.assertEqual(
+            worker3_id_gen_1.get_positions(), {"worker1": 36, "worker2": 36}
+        )
         self.assertEqual(worker1_id_gen_1.get_current_token_for_writer("worker1"), 36)
         self.assertEqual(worker2_id_gen_1.get_current_token_for_writer("worker2"), 36)
         self.assertEqual(worker3_id_gen_1.get_current_token_for_writer("worker3"), 36)
@@ -874,9 +908,15 @@ class SequenceGeneratorDriftTestCase(MultiWriterIdGeneratorBase):
         worker3_id_gen_1 = self._create_id_generator("worker3", ["worker1", "worker2"])
 
         self._replicate_all()
-        self.assertEqual(worker1_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35})
-        self.assertEqual(worker2_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35})
-        self.assertEqual(worker3_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35})
+        self.assertEqual(
+            worker1_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35}
+        )
+        self.assertEqual(
+            worker2_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35}
+        )
+        self.assertEqual(
+            worker3_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35}
+        )
         self.assertEqual(worker1_id_gen_1.get_current_token_for_writer("worker1"), 35)
         self.assertEqual(worker2_id_gen_1.get_current_token_for_writer("worker2"), 35)
         self.assertEqual(worker3_id_gen_1.get_current_token_for_writer("worker3"), 35)
@@ -889,9 +929,15 @@ class SequenceGeneratorDriftTestCase(MultiWriterIdGeneratorBase):
         self._bump_sequence(5)
 
         # We bumped the sequence, that does not update the Positions...
-        self.assertEqual(worker1_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35})
-        self.assertEqual(worker2_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35})
-        self.assertEqual(worker3_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35})
+        self.assertEqual(
+            worker1_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35}
+        )
+        self.assertEqual(
+            worker2_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35}
+        )
+        self.assertEqual(
+            worker3_id_gen_1.get_positions(), {"worker1": 35, "worker2": 35}
+        )
         self.assertEqual(worker1_id_gen_1.get_current_token_for_writer("worker1"), 35)
         self.assertEqual(worker2_id_gen_1.get_current_token_for_writer("worker2"), 35)
         self.assertEqual(worker3_id_gen_1.get_current_token_for_writer("worker3"), 35)
@@ -906,9 +952,15 @@ class SequenceGeneratorDriftTestCase(MultiWriterIdGeneratorBase):
         self._replicate_all()
 
         # All values should have incremented from the largest last known value.
-        self.assertEqual(worker1_id_gen_1.get_positions(), {"worker1": 36, "worker2": 36})
-        self.assertEqual(worker2_id_gen_1.get_positions(), {"worker1": 36, "worker2": 35})
-        self.assertEqual(worker3_id_gen_1.get_positions(), {"worker1": 36, "worker2": 36})
+        self.assertEqual(
+            worker1_id_gen_1.get_positions(), {"worker1": 36, "worker2": 36}
+        )
+        self.assertEqual(
+            worker2_id_gen_1.get_positions(), {"worker1": 36, "worker2": 35}
+        )
+        self.assertEqual(
+            worker3_id_gen_1.get_positions(), {"worker1": 36, "worker2": 36}
+        )
         self.assertEqual(worker1_id_gen_1.get_current_token_for_writer("worker1"), 36)
         self.assertEqual(worker2_id_gen_1.get_current_token_for_writer("worker2"), 36)
         self.assertEqual(worker3_id_gen_1.get_current_token_for_writer("worker3"), 36)
@@ -923,9 +975,15 @@ class SequenceGeneratorDriftTestCase(MultiWriterIdGeneratorBase):
         self.get_next_token(worker2_id_gen_1)
         self._replicate_all()
 
-        self.assertEqual(worker1_id_gen_1.get_positions(), {"worker1": 36, "worker2": 37})
-        self.assertEqual(worker2_id_gen_1.get_positions(), {"worker1": 36, "worker2": 37})
-        self.assertEqual(worker3_id_gen_1.get_positions(), {"worker1": 36, "worker2": 37})
+        self.assertEqual(
+            worker1_id_gen_1.get_positions(), {"worker1": 36, "worker2": 37}
+        )
+        self.assertEqual(
+            worker2_id_gen_1.get_positions(), {"worker1": 36, "worker2": 37}
+        )
+        self.assertEqual(
+            worker3_id_gen_1.get_positions(), {"worker1": 36, "worker2": 37}
+        )
         self.assertEqual(worker1_id_gen_1.get_current_token_for_writer("worker1"), 37)
         self.assertEqual(worker2_id_gen_1.get_current_token_for_writer("worker2"), 37)
         self.assertEqual(worker3_id_gen_1.get_current_token_for_writer("worker3"), 37)
