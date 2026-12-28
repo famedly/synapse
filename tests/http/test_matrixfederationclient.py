@@ -737,6 +737,32 @@ class FederationClientTests(HomeserverTestCase):
             )
         )
 
+    @override_config({"federation_domain_suffix_whitelist": ["testserv"]})
+    def test_domain_suffix_whitelist_allows_subdomain(self) -> None:
+        """A destination which is a subdomain of a whitelisted suffix is contacted."""
+        self.reactor.lookups["sub.testserv"] = "1.2.3.4"
+
+        defer.ensureDeferred(self.cl.get_json("sub.testserv", "foo/bar", timeout=10000))
+        self.pump()
+
+        self.assertEqual(len(self.reactor.tcpClients), 1)
+
+    @override_config({"federation_domain_suffix_whitelist": ["testserv"]})
+    def test_domain_suffix_whitelist_denies_other_domains(self) -> None:
+        """A destination which is not covered by the suffix whitelist is denied.
+
+        Note that the suffix itself is not covered either; it has to be listed in
+        `federation_domain_whitelist` for that.
+        """
+        for destination in ("testserv", "nottestserv", "sub.other"):
+            with self.subTest(destination=destination):
+                d = defer.ensureDeferred(
+                    self.cl.get_json(destination, "foo/bar", timeout=10000)
+                )
+                self.pump()
+                self.failureResultOf(d, FederationDeniedError)
+                self.assertEqual(self.reactor.tcpClients, [])
+
     def test_closes_connection(self) -> None:
         """Check that the client closes unused HTTP connections"""
         d = defer.ensureDeferred(self.cl.get_json("testserv:8008", "foo/bar"))

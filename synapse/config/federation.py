@@ -20,7 +20,7 @@
 #
 from typing import Any
 
-from synapse.config._base import Config
+from synapse.config._base import Config, ConfigError
 from synapse.config._util import validate_config
 from synapse.types import JsonDict
 
@@ -41,6 +41,33 @@ class FederationConfig(Config):
 
             for domain in federation_domain_whitelist:
                 self.federation_domain_whitelist[domain] = True
+
+        federation_domain_suffix_whitelist = (
+            config.get("federation_domain_suffix_whitelist") or []
+        )
+        suffix_whitelist_path = ("federation_domain_suffix_whitelist",)
+        validate_config(
+            _DOMAIN_SUFFIX_WHITELIST_SCHEMA,
+            federation_domain_suffix_whitelist,
+            suffix_whitelist_path,
+        )
+
+        for suffix in federation_domain_suffix_whitelist:
+            if suffix.startswith("."):
+                raise ConfigError(
+                    f"Invalid entry {suffix!r}: entries must not start with a '.'",
+                    suffix_whitelist_path,
+                )
+            if "*" in suffix:
+                raise ConfigError(
+                    f"Invalid entry {suffix!r}: wildcards are not supported, "
+                    "list the domain suffix itself (e.g. 'example.com')",
+                    suffix_whitelist_path,
+                )
+
+        self.federation_domain_suffix_whitelist: list[str] = list(
+            federation_domain_suffix_whitelist
+        )
 
         self.federation_whitelist_endpoint_enabled = config.get(
             "federation_whitelist_endpoint_enabled", False
@@ -94,10 +121,27 @@ class FederationConfig(Config):
             2**62,
         )
 
+    @property
+    def federation_whitelist_enabled(self) -> bool:
+        """
+        Returns whether federation is restricted to a whitelist at all, i.e. whether
+        either `federation_domain_whitelist` or `federation_domain_suffix_whitelist`
+        has been configured.
+        """
+        return (
+            self.federation_domain_whitelist is not None
+            or len(self.federation_domain_suffix_whitelist) > 0
+        )
+
     def is_domain_allowed_according_to_federation_whitelist(self, domain: str) -> bool:
         """
         Returns whether a domain is allowed according to the federation whitelist. If a
         federation whitelist is not set, all domains are allowed.
+
+        A domain is allowed if it is listed in `federation_domain_whitelist`,
+        or if it is a subdomain of an entry in `federation_domain_suffix_whitelist`. A
+        suffix of `example.com` allows `sub.example.com` and `deep.sub.example.com`,
+        but not `example.com` itself.
 
         Args:
             domain: The domain to test.
@@ -105,10 +149,26 @@ class FederationConfig(Config):
         Returns:
             True if the domain is allowed or if a whitelist is not set, False otherwise.
         """
-        if self.federation_domain_whitelist is None:
+        if not self.federation_whitelist_enabled:
             return True
 
-        return domain in self.federation_domain_whitelist
+        if (
+            self.federation_domain_whitelist is not None
+            and domain in self.federation_domain_whitelist
+        ):
+            return True
 
+        # The length check makes sure the domain has a non-empty first label, so that
+        # e.g. `.example.com` is not considered a subdomain of `example.com`.
+        return any(
+            len(domain) > len(suffix) + 1 and domain.endswith(f".{suffix}")
+            for suffix in self.federation_domain_suffix_whitelist
+        )
+
+
+_DOMAIN_SUFFIX_WHITELIST_SCHEMA = {
+    "type": "array",
+    "items": {"type": "string", "minLength": 1},
+}
 
 _METRICS_FOR_DOMAINS_SCHEMA = {"type": "array", "items": {"type": "string"}}

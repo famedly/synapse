@@ -66,7 +66,8 @@ class FederationWhitelistTests(unittest.HomeserverTestCase):
 
         self.assertEqual(channel.code, 200)
         self.assertEqual(
-            channel.json_body, {"whitelist_enabled": False, "whitelist": []}
+            channel.json_body,
+            {"whitelist_enabled": False, "whitelist": [], "suffix_whitelist": []},
         )
 
     @unittest.override_config(
@@ -90,7 +91,71 @@ class FederationWhitelistTests(unittest.HomeserverTestCase):
 
         self.assertEqual(channel.code, 200)
         self.assertEqual(
-            channel.json_body, {"whitelist_enabled": True, "whitelist": ["example.com"]}
+            channel.json_body,
+            {
+                "whitelist_enabled": True,
+                "whitelist": ["example.com"],
+                "suffix_whitelist": [],
+            },
+        )
+
+    @unittest.override_config(
+        {
+            "federation_whitelist_endpoint_enabled": True,
+            "federation_domain_suffix_whitelist": ["example.com"],
+        }
+    )
+    def test_suffix_whitelist(self) -> None:
+        "Test that a suffix whitelist on its own enables and is returned by the endpoint"
+
+        self.register_user("user", "password")
+        tok = self.login("user", "password")
+
+        channel = self.make_request(
+            "GET",
+            "/_synapse/client/v1/config/federation_whitelist",
+            shorthand=False,
+            access_token=tok,
+        )
+
+        self.assertEqual(channel.code, 200)
+        self.assertEqual(
+            channel.json_body,
+            {
+                "whitelist_enabled": True,
+                "whitelist": [],
+                "suffix_whitelist": ["example.com"],
+            },
+        )
+
+    @unittest.override_config(
+        {
+            "federation_whitelist_endpoint_enabled": True,
+            "federation_domain_whitelist": ["example.com"],
+            "federation_domain_suffix_whitelist": ["example.org"],
+        }
+    )
+    def test_whitelist_and_suffix_whitelist(self) -> None:
+        "Test that both whitelists are returned separately"
+
+        self.register_user("user", "password")
+        tok = self.login("user", "password")
+
+        channel = self.make_request(
+            "GET",
+            "/_synapse/client/v1/config/federation_whitelist",
+            shorthand=False,
+            access_token=tok,
+        )
+
+        self.assertEqual(channel.code, 200)
+        self.assertEqual(
+            channel.json_body,
+            {
+                "whitelist_enabled": True,
+                "whitelist": ["example.com"],
+                "suffix_whitelist": ["example.org"],
+            },
         )
 
     @unittest.override_config(
@@ -114,5 +179,10 @@ class FederationWhitelistTests(unittest.HomeserverTestCase):
 
         self.assertEqual(channel.code, 200)
         self.assertEqual(
-            channel.json_body, {"whitelist_enabled": True, "whitelist": ["example.com"]}
+            channel.json_body,
+            {
+                "whitelist_enabled": True,
+                "whitelist": ["example.com"],
+                "suffix_whitelist": [],
+            },
         )

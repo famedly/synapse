@@ -37,6 +37,9 @@ class FederationWhitelistResource(DirectServeJsonResource):
             "whitelist_enabled": true,  // Whether the federation whitelist is being enforced
             "whitelist": [  // Which server names are allowed by the whitelist
                 "example.com"
+            ],
+            "suffix_whitelist": [  // Subdomains of which are allowed by the whitelist
+                "example.org"
             ]
         }
     """
@@ -46,7 +49,7 @@ class FederationWhitelistResource(DirectServeJsonResource):
     def __init__(self, hs: "HomeServer"):
         super().__init__(clock=hs.get_clock())
 
-        self._federation_whitelist = hs.config.federation.federation_domain_whitelist
+        self._federation_config = hs.config.federation
 
         self._auth = hs.get_auth()
 
@@ -54,13 +57,16 @@ class FederationWhitelistResource(DirectServeJsonResource):
         await self._auth.get_user_by_req(request)
 
         whitelist = []
-        if self._federation_whitelist:
-            # federation_whitelist is actually a dict, not a list
-            whitelist = list(self._federation_whitelist)
+        if self._federation_config.federation_domain_whitelist:
+            # federation_domain_whitelist is actually a dict, not a list
+            whitelist = list(self._federation_config.federation_domain_whitelist)
 
         return_dict: JsonDict = {
-            "whitelist_enabled": self._federation_whitelist is not None,
+            "whitelist_enabled": self._federation_config.federation_whitelist_enabled,
             "whitelist": whitelist,
+            "suffix_whitelist": list(
+                self._federation_config.federation_domain_suffix_whitelist
+            ),
         }
 
         return 200, return_dict

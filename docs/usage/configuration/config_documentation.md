@@ -1338,6 +1338,27 @@ federation_domain_whitelist:
 - syd.example.com
 ```
 ---
+### `federation_domain_suffix_whitelist`
+
+*(array)* Additionally allow federation with any subdomain of the given domain suffixes. This is additive to `federation_domain_whitelist`.
+
+A suffix of `example.com` allows `matrix.example.com` and `a.b.example.com`, but not `example.com` itself (list it in `federation_domain_whitelist` if you want that) and not `notexample.com`.
+
+Entries must not start with a `.`, and wildcards (`*`) are not supported.
+
+Server names are matched in full, including any port, so a suffix of `example.com` does not match `matrix.example.com:8448`.
+
+Note that setting this option restricts federation even if `federation_domain_whitelist` is unset.
+
+Defaults to `[]`.
+
+Example configuration:
+```yaml
+federation_domain_suffix_whitelist:
+- example.com
+- example.org
+```
+---
 ### `federation_whitelist_endpoint_enabled`
 
 *(boolean)* Enables an endpoint for fetching the federation whitelist config.
@@ -1349,6 +1370,9 @@ The request method and path is `GET /_synapse/client/v1/config/federation_whitel
     "whitelist_enabled": true,  // Whether the federation whitelist is being enforced
     "whitelist": [  // Which server names are allowed by the whitelist
         "example.com"
+    ],
+    "suffix_whitelist": [  // Subdomains of which are allowed by the whitelist
+        "example.org"
     ]
 }
 ```
