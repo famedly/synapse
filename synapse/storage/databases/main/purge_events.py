@@ -71,6 +71,7 @@ purge_room_tables_with_room_id_column = (
     # Note: the sliding_sync_ tables have foreign keys to the `events` table
     # so must be deleted first.
     "sliding_sync_joined_rooms",
+    "sliding_sync_joined_rooms_to_recalculate",
     "sliding_sync_membership_snapshots",
     # Note: msc4242_state_dag_forward_extremities/edges have a foreign key to the `events` table
     # so must be deleted first.
