@@ -88,11 +88,13 @@ all_mod_pack_versions = {
     "mod033": {"sic-version": "0.6.1", "sta-version": "0.14.1", "fcs-version": "0.2.0"},
     "mod034": {"sic-version": "0.2.2", "sta-version": "0.14.2", "fcs-version": "0.2.0"},
     "mod035": {"sic-version": "0.6.1", "sta-version": "0.14.2", "fcs-version": "0.2.0"},
+    "mod036": {"sic-version": "0.2.2", "sta-version": "0.15.0", "fcs-version": "0.3.0"},
+    "mod037": {"sic-version": "0.6.1", "sta-version": "0.15.0", "fcs-version": "0.3.0"},
 }
 
 # Adjust this section to decide what gets built and layered on top
 # THIS IS THE SECTION TO EDIT, after you have added the new versions above
-current_mod_packs_to_build = ["mod034", "mod035"]
+current_mod_packs_to_build = ["mod036", "mod037"]
 
 generated_jobs: list[dict[str, Any]] = []
 for mod_pack_job in current_mod_packs_to_build:
