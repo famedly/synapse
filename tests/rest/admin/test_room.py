@@ -619,6 +619,28 @@ class DeleteRoomTestCase(unittest.HomeserverTestCase):
         self._is_blocked(self.room_id, expect=False)
         self._has_no_members(self.room_id)
 
+    def test_purge_room_queued_for_sliding_sync_recalculation(self) -> None:
+        """Test to purge a room which is still queued in
+        `sliding_sync_joined_rooms_to_recalculate`, i.e. before the background update
+        has processed it.
+        """
+        self.get_success(
+            self.store.db_pool.simple_insert(
+                table="sliding_sync_joined_rooms_to_recalculate",
+                values={"room_id": self.room_id},
+            )
+        )
+
+        channel = self.make_request(
+            "DELETE",
+            self.url.encode("ascii"),
+            content={"block": False, "purge": True},
+            access_token=self.admin_user_tok,
+        )
+
+        self.assertEqual(200, channel.code, msg=channel.json_body)
+        self._is_purged(self.room_id)
+
     def test_block_room_and_not_purge(self) -> None:
         """Test to block a room without purging it.
         Members will not be moved to a new room and will not receive a message.

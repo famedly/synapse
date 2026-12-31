@@ -1,0 +1,1 @@
+Fix deleting a room through the admin API failing with a `500` error while the room was queued in `sliding_sync_joined_rooms_to_recalculate`, for example shortly after the first start on a new database.
